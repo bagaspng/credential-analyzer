@@ -1,0 +1,15 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Local log files
+*.log
+
+# Sensitive datasets and processing outputs
+input/credential.txt
+output/
+angent.md
