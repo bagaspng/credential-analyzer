@@ -1,15 +1,23 @@
 # Virtual Environment
 .venv/
 venv/
+env/
 
-# Python Cache
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
 
-# Local log files
+# Log files (contain potentially sensitive runtime info)
 *.log
 
-# Sensitive datasets and processing outputs
-input/credential.txt
+# Sensitive dataset and processed output (NEVER commit these)
+input/
 output/
+
+# Agent spec file (local-only notes)
 angent.md
+
+# OS artifacts
+.DS_Store
+Thumbs.db

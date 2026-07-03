@@ -153,3 +153,52 @@ def generate_intelligence_summaries(
     security_summary_df.to_csv(output_dir / "security_summary.csv", index=False, encoding="utf-8")
     
     logger.info("Website Intelligence summaries generated successfully.")
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 – Login Flow Classification reports
+# ---------------------------------------------------------------------------
+
+def generate_flow_reports(flow_df: pd.DataFrame, output_dir: Path) -> None:
+    """
+    Generates three output files from a flow classification DataFrame:
+      - flow_classification.csv  – full per-domain results
+      - flow_summary.csv         – count & percentage per flow label
+      - unknown_flows.csv        – rows whose flow_label is 'Unknown'
+    """
+    logger.info("Generating Login Flow Classification reports…")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    if flow_df.empty:
+        logger.warning("Empty flow DataFrame – creating empty output files.")
+        for name in ("flow_classification.csv", "flow_summary.csv", "unknown_flows.csv"):
+            pd.DataFrame().to_csv(output_dir / name, index=False)
+        return
+
+    # 1. Full classification output
+    classification_path = output_dir / "flow_classification.csv"
+    flow_df.to_csv(classification_path, index=False, encoding="utf-8")
+    logger.info(f"Saved flow_classification.csv → {classification_path}")
+
+    # 2. Summary: count + percentage per label
+    summary = (
+        flow_df["flow_label"]
+        .value_counts()
+        .reset_index()
+    )
+    summary.columns = ["flow_label", "count"]
+    summary["percentage"] = (summary["count"] / len(flow_df) * 100).round(2)
+    summary_path = output_dir / "flow_summary.csv"
+    summary.to_csv(summary_path, index=False, encoding="utf-8")
+    logger.info(f"Saved flow_summary.csv → {summary_path}")
+
+    # 3. Unknown flows for manual review
+    unknown_df = flow_df[flow_df["flow_label"] == "Unknown"].copy()
+    unknown_path = output_dir / "unknown_flows.csv"
+    unknown_df.to_csv(unknown_path, index=False, encoding="utf-8")
+    logger.info(
+        f"Saved unknown_flows.csv → {unknown_path} "
+        f"({len(unknown_df)} rows)"
+    )
+
+    logger.info("Login Flow Classification reports generated successfully.")
